@@ -1,0 +1,9 @@
+# Environment variables (never commit real keys!)
+.env
+.env.local
+.env.*.local
+
+# Dependencies & Netlify local cache
+node_modules/
+.netlify/
+.DS_Store

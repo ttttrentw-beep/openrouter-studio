@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>OpenRouter Studio — Code Builder &amp; Website Analyzer</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <button
+          type="button"
+          id="toggleSidebarBtn"
+          class="ghost-btn small"
+          aria-expanded="true"
+          aria-controls="historySidebar"
+          title="Toggle saved conversations"
+        >
+          Chats
+        </button>
+        <span class="brand-mark" aria-hidden="true">&gt;_</span>
+        <div>
+          <h1>OpenRouter Studio</h1>
+          <p class="brand-sub">Netlify proxy &middot; Nemotron 3.5 Super VL (Free)</p>
+        </div>
+      </div>
+
+      <div class="topbar-controls">
+        <label class="effort-control" for="effortSelect">
+          <span>Effort</span>
+          <select id="effortSelect" aria-label="Reasoning effort">
+            <option value="none">None</option>
+            <option value="minimal">Minimal</option>
+            <option value="low">Low</option>
+            <option value="medium" selected>Medium</option>
+            <option value="high">High</option>
+            <option value="xhigh">XHigh</option>
+          </select>
+        </label>
+
+        <div class="mode-switch" role="tablist" aria-label="Workspace mode">
+          <button
+            type="button"
+            class="mode-btn is-active"
+            role="tab"
+            aria-selected="true"
+            data-mode="code"
+          >
+            Build Code
+          </button>
+          <button
+            type="button"
+            class="mode-btn"
+            role="tab"
+            aria-selected="false"
+            data-mode="analyze"
+          >
+            Analyze Site
+          </button>
+        </div>
+
+        <button type="button" id="togglePreviewBtn" class="ghost-btn" hidden>
+          Preview
+        </button>
+        <button type="button" id="clearChatBtn" class="ghost-btn">
+          + New Chat
+        </button>
+      </div>
+    </header>
+
+    <section id="analyzeBar" class="analyze-bar" hidden aria-label="Website URL analyzer">
+      <form id="analyzeForm" class="analyze-form">
+        <label for="siteUrlInput" class="sr-only">Website URL to analyze</label>
+        <input
+          id="siteUrlInput"
+          type="url"
+          placeholder="https://example.com"
+          autocomplete="url"
+          required
+        >
+        <input
+          id="siteFocusInput"
+          type="text"
+          placeholder="Focus (optional): e.g. SEO, UX, redesign ideas, accessibility"
+        >
+        <button type="submit" id="analyzeSubmitBtn" class="primary-btn">
+          Analyze Site
+        </button>
+      </form>
+    </section>
+
+    <div class="body-layout" id="bodyLayout">
+      <aside id="historySidebar" class="history-sidebar" aria-label="Saved conversations">
+        <div class="sidebar-header">
+          <span>Saved Chats</span>
+          <button type="button" id="clearAllChatsBtn" class="text-danger-btn" title="Delete all saved chats">
+            Clear all
+          </button>
+        </div>
+        <div id="conversationList" class="conversation-list"></div>
+      </aside>
+
+      <main class="workspace" id="workspace">
+        <section class="chat-pane" aria-label="AI conversation">
+          <div id="messages" class="messages" role="log" aria-live="polite">
+            <div class="empty-state" id="emptyState">
+              <h2>Build code or inspect any live website.</h2>
+              <p>
+                All requests route through <code>/api/chat</code> on Netlify Functions — your
+                OpenRouter key stays on the server, locked to <code>nvidia/nemotron-3.5-super-vl:free</code>
+                with adjustable reasoning effort. Conversations auto-save locally in your browser.
+              </p>
+              <div class="starter-grid">
+                <button type="button" class="starter-card" data-prompt="Build a clean, single-file HTML/CSS/JS Pomodoro focus timer with start, pause, reset, and session counter.">
+                  <strong>Build a Pomodoro timer</strong>
+                  <span>Generates runnable HTML/CSS/JS with live preview</span>
+                </button>
+                <button type="button" class="starter-card" data-prompt="Build a responsive single-file HTML/CSS/JS Markdown note editor with live side-by-side preview and localStorage saving.">
+                  <strong>Build a Markdown editor</strong>
+                  <span>Single-file web app ready to preview &amp; download</span>
+                </button>
+                <button type="button" class="starter-card" data-action="analyze-demo">
+                  <strong>Analyze a live website</strong>
+                  <span>Fetch any URL and audit UX, tech stack, SEO &amp; fixes</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <form id="chatForm" class="composer">
+            <label for="promptInput" class="sr-only">Message</label>
+            <textarea
+              id="promptInput"
+              rows="2"
+              placeholder="Ask me to build a web app, write code, or paste code to refactor… (Shift+Enter for new line)"
+              required
+            ></textarea>
+            <div class="composer-actions">
+              <span id="statusText" class="status-text">Ready &middot; Effort: Medium</span>
+              <button type="submit" id="sendBtn" class="primary-btn">
+                Send
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <aside id="previewPane" class="preview-pane" hidden aria-label="Live HTML code preview">
+          <div class="preview-header">
+            <span class="preview-title">Live Preview (Sandboxed)</span>
+            <div class="preview-actions">
+              <button type="button" id="downloadHtmlBtn" class="ghost-btn small">Download .html</button>
+              <button type="button" id="closePreviewBtn" class="ghost-btn small">Close</button>
+            </div>
+          </div>
+          <iframe
+            id="previewFrame"
+            class="preview-frame"
+            title="Generated HTML preview"
+            sandbox="allow-scripts"
+          ></iframe>
+        </aside>
+      </main>
+    </div>
+  </div>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
